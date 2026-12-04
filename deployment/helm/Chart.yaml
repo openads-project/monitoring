@@ -1,7 +1,7 @@
 apiVersion: v2
 name: monitoring
-version: 26.10.20
-appVersion: 26.10.20
+version: 26.12.4
+appVersion: 26.12.4
 description: Monitoring launch package
 dependencies:
   - repository: oci://ghcr.io/openads-project/openads-helm
