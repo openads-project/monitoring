@@ -15,7 +15,7 @@ repositories:
     type: git
     url: https://github.com/openads-project/lanelet2_route_planning.git
     #TODO: switch to release tag once released
-    version: 37f027412667a47a61dd3e6a52790edd4d051c36
+    version: f2325f56529e198262639d81857b5e6156b95e11
   perception_interfaces:
     type: git
     url: https://github.com/ika-rwth-aachen/perception_interfaces.git
