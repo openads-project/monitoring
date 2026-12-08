@@ -1,7 +1,7 @@
 services:
 
   monitoring:
-    image: ghcr.io/openads-project/monitoring:v26.12.4
+    image: ghcr.io/openads-project/monitoring:v26.12.8
     environment:
       # --- name ------
       NAMESPACE: /
