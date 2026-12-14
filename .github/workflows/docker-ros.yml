@@ -42,7 +42,7 @@ jobs:
           platform: ${{ matrix.platform }}
           target: ${{ matrix.target }}
           enable-singlearch-push: true
-          base-image: rwthika/ros2-cuda:jazzy-desktop-full
+          base-image: rwthika/ros2-cuda:jazzy-desktop-full-v26.11b
           enable-build-required-packages-only: "false"
           enable-recursive-vcs-import: "false"
           rmw-implementation: rmw_zenoh_cpp
