@@ -11,18 +11,32 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: docker-ros-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   docker-ros:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [dev, run]
+        platform: [amd64, arm64]
+        include:
+          - platform: amd64
+            runner: ubuntu-latest
+          - platform: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@main
         with:
-          tool-cache: true
+          preinstalled-runtimes: true
       - uses: ika-rwth-aachen/docker-ros@main
         with:
-          platform: amd64
-          target: dev,run
+          platform: ${{ matrix.platform }}
+          target: ${{ matrix.target }}
+          enable-singlearch-push: true
           base-image: rwthika/ros2-cuda:jazzy-desktop-full-v26.11b
           enable-build-required-packages-only: "false"
           enable-recursive-vcs-import: "false"
@@ -32,3 +46,13 @@ jobs:
           label-authors: Institute for Automotive Engineering (ika), RWTH Aachen University <opensource@ika.rwth-aachen.de>
         env:
           TARGET_CMAKE_ARGS: -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+
+  docker-ros-multiarch:
+    needs: docker-ros
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ika-rwth-aachen/docker-ros@main
+        with:
+          target: dev,run
+          platform: amd64,arm64
+          enable-multiarch-merge-only: true
