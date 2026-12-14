@@ -32,7 +32,7 @@ jobs:
         uses: jlumbroso/free-disk-space@main
         with:
           preinstalled-runtimes: true
-      - uses: ika-rwth-aachen/docker-ros@feature/github-multiarch-push
+      - uses: ika-rwth-aachen/docker-ros@main
         with:
           platform: ${{ matrix.platform }}
           target: ${{ matrix.target }}
@@ -51,8 +51,7 @@ jobs:
     needs: docker-ros
     runs-on: ubuntu-latest
     steps:
-      # TODO: switch to the release tag (and also in the job above) once ika-rwth-aachen/docker-ros#91 is released
-      - uses: ika-rwth-aachen/docker-ros@feature/github-multiarch-push
+      - uses: ika-rwth-aachen/docker-ros@main
         with:
           target: dev,run
           platform: amd64,arm64
