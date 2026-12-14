@@ -15,9 +15,9 @@ permissions:
   contents: read
   packages: write
 
-# Architecture tags must not be overwritten by another run before assembly/cleanup.
+# Single-arch tags must not be overwritten by another run before docker-ros merges them.
 concurrency:
-  group: docker-ros-${{ github.ref }}
+  group: docker-ros-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
         uses: jlumbroso/free-disk-space@main
         with:
           preinstalled-runtimes: true
-      - uses: ika-rwth-aachen/docker-ros@main
+      - uses: ika-rwth-aachen/docker-ros@feature/github-multiarch-push
         with:
           platform: ${{ matrix.platform }}
           target: ${{ matrix.target }}
@@ -52,32 +52,13 @@ jobs:
         env:
           TARGET_CMAKE_ARGS: -DCMAKE_EXPORT_COMPILE_COMMANDS=1
 
-  manifest:
+  docker-ros-multiarch:
     needs: docker-ros
     runs-on: ubuntu-latest
     steps:
-      - name: Slugify ref name
-        id: slugify-ref-name
-        uses: gacts/github-slug@v1
+      # TODO: switch to the release tag (and also in the job above) once ika-rwth-aachen/docker-ros#91 is released
+      - uses: ika-rwth-aachen/docker-ros@feature/github-multiarch-push
         with:
-          to-slug: ${{ github.head_ref || github.ref_name }}
-      - name: Login to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Set up Docker buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Push multi-arch manifests
-        shell: bash
-        env:
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
-          IMAGE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          # Match docker-ros's suffix for PRs and non-default branches.
-          IMAGE_POSTFIX: ${{ github.ref_type != 'tag' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && format('_{0}_ci', steps.slugify-ref-name.outputs.slug) || '' }}
-        run: |
-          for suffix in '' '-dev' '-slim'; do
-            image="${IMAGE_NAME,,}:${IMAGE_TAG}${suffix}${IMAGE_POSTFIX}"
-            docker buildx imagetools create --tag "$image" "${image}-amd64" "${image}-arm64"
-          done
+          target: dev,run
+          platform: amd64,arm64
+          enable-multiarch-merge-only: true
